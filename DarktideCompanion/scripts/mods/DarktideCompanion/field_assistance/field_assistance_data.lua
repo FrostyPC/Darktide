@@ -1,0 +1,41 @@
+return {
+	{
+		setting_id = "group_field_assistance",
+		type = "group",
+		sub_widgets = {
+			{ setting_id = "field_assistance_full_auto_enabled", type = "checkbox", default_value = false },
+			{
+				setting_id = "field_assistance_full_auto_toggle",
+				type = "keybind",
+				default_value = { "f11" },
+				keybind_trigger = "pressed",
+				keybind_type = "function_call",
+				function_name = "field_assistance_keybind_toggle_full_auto",
+			},
+			{ setting_id = "field_assistance_companion_enabled", type = "checkbox", default_value = false },
+			{ setting_id = "field_assistance_companion_revives", type = "checkbox", default_value = true },
+			{ setting_id = "field_assistance_companion_medicae", type = "checkbox", default_value = true },
+			{ setting_id = "field_assistance_companion_targeting", type = "checkbox", default_value = true },
+			{ setting_id = "field_assistance_companion_servo_hack", type = "checkbox", default_value = true },
+			{
+				setting_id = "field_assistance_servo_hack_keybind",
+				type = "keybind",
+				default_value = { "f12" },
+				keybind_trigger = "pressed",
+				keybind_type = "function_call",
+				function_name = "field_assistance_keybind_servo_hack",
+			},
+			{ setting_id = "field_assistance_minigame_enabled", type = "checkbox", default_value = false },
+			{ setting_id = "field_assistance_minigame_auto_start", type = "checkbox", default_value = true },
+			{ setting_id = "field_assistance_havoc_enabled", type = "checkbox", default_value = true },
+			{
+				setting_id = "field_assistance_havoc_broadcast",
+				type = "keybind",
+				default_value = { "f6" },
+				keybind_trigger = "pressed",
+				keybind_type = "function_call",
+				function_name = "field_assistance_keybind_broadcast_havoc",
+			},
+		},
+	},
+}

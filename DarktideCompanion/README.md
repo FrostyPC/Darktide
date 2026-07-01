@@ -2,16 +2,20 @@
 
 An all-in-one companion mod for **Warhammer 40,000: Darktide**, built on the
 [Darktide Mod Framework (DMF)](https://github.com/Darktide-Mod-Framework/Darktide-Mod-Framework).
-It bundles two features that ship and update together as a single mod:
+It bundles four feature areas that ship and update together as a single mod:
 
 1. **Combat Meter** - a real-time damage/kill meter overlay (WoW-style raid meter, adapted for
    Darktide) plus an end-of-mission MVP report with coaching tips.
 2. **Build Importer** - paste a link from a supported online build planner and apply that build
    (talents + gear) to your character with one click.
+3. **Connect to The Omnissiah** - bring-your-own-key AI coaching and build suggestions.
+4. **Field Assistance** - opt-in FullAuto-style firing, companion/bot priorities, minigame
+   hacking helpers, servo-skull commands, and Havoc/Raid callouts.
 
 > This mod was assembled by combining ideas from several existing, popular community mods
-> (Scoreboard, Scoreboard II, DPS Meter, CombatStats, Numeric UI, Damage Numbers, and the
-> Gameslantern build-import mod) into a single package, plus new features on top. See
+> (Scoreboard, Scoreboard II, DPS Meter, CombatStats, Numeric UI, Damage Numbers, the
+> Gameslantern build-import mod, FullAuto, BetterBots, NoBrainer, StickyFingers, Auto Mark,
+> Havoc Auspex, and Controlled Chaos) into a single package, plus new features on top. See
 > [Credits / prior art](#credits--prior-art) below.
 
 ## Installation
@@ -142,6 +146,30 @@ currently-selected character:
   point Darktide itself uses for arbitrary outbound HTTP calls - no extra sockets/HTTP library
   required, but it is still subject to the game's networking stack and any platform restrictions.
 
+### Field Assistance
+
+This is the catch-all section for the gameplay helper mods from the important Nexus list. Every
+assist is **off by default where it changes gameplay** and lives under **Mod Options -> Darktide
+Companion -> Field Assistance**.
+
+- **Full-auto firing assist** (`F11` toggle): queues repeated primary attacks while you hold fire,
+  inspired by FullAuto. Darktide weapon behavior is partly server-authoritative, so this uses the
+  local action queue where available rather than pretending to rewrite weapon fire modes.
+- **Companion/bot assistance**: a BetterBots-style priority layer for reviving downed players,
+  using medicae, focusing marked targets, and routing Skitarii servo-skull utility where the
+  current game state exposes a local command endpoint.
+- **Servo-skull objective hack** (`F12`): one key to command a valid companion/servo-skull hack
+  target, inspired by Auto Mark's servo-skull data interrogation flow.
+- **Minigame assistance**: NoBrainer / StickyFingers-inspired objective helpers that detect active
+  hacking minigame views and submit known local solution state when the view exposes it. The same
+  section has an auto-enter toggle for hacking minigames.
+- **Havoc/Raid assistance** (`F6`): Havoc Auspex / Controlled Chaos-inspired assignment summaries,
+  modifier callouts, and party broadcast plumbing for high-end runs.
+
+The module is intentionally defensive: if a Fatshark patch renames a manager/view/function, the
+feature reports that the local endpoint is unavailable rather than crashing the whole companion
+mod. That gives us a clean place to tighten exact hooks as we test in-game.
+
 ## Repository layout
 
 ```
@@ -184,11 +212,20 @@ DarktideCompanion/
         prompt_builder.lua                - builds feedback/build-suggestion prompts, parses build JSON
       views/
         omnissiah_view*.lua               - chat-style feedback/build UI + "Rite of Connection" setup
+    field_assistance/
+      field_assistance.lua                - feature entry: full-auto, companion, minigame, Havoc helpers
+      field_assistance_data.lua           - options widgets (prefixed field_assistance_*)
+      field_assistance_localization.lua
+      modules/
+        full_auto.lua                     - repeated local action-queue firing assist
+        companion_director.lua            - revive/medicae/target/servo-skull command priority layer
+        minigame_assist.lua               - objective minigame auto-start / submit hooks
+        havoc_assist.lua                  - Havoc/Raid assignment summaries and party broadcast
 ```
 
 ### Why one mega-mod instead of two?
 
-Both features are packaged as **feature modules** under a single DMF mod entry (one `.mod`
+All features are packaged as **feature modules** under a single DMF mod entry (one `.mod`
 manifest, one options page) rather than two separate mods, so they install, update and toggle
 together. Each feature module is otherwise self-contained (own localization/options file, own
 `modules/`/`views/`/`hud/` subfolders) - hooks are additive and registered directly from each
@@ -196,7 +233,7 @@ feature file, but the few *shared* DMF lifecycle callbacks (`mod.update`,
 `mod.on_game_state_changed`, etc.) live only in `DarktideCompanion.lua`, which dispatches into
 every feature module that defines a matching function. Option/keybind setting ids are prefixed
 per feature (`combat_meter_*`, `build_importer_*`) to avoid collisions on the shared mod object.
-Adding a third feature later means: new subfolder, own `<feature>.lua` /`_data.lua`/`_localization.lua`,
+Adding another feature later means: new subfolder, own `<feature>.lua` /`_data.lua`/`_localization.lua`,
 then one line each in `DarktideCompanion.lua`'s `features` table and the two merge files.
 
 ## Credits / prior art
@@ -218,6 +255,19 @@ guidelines:
   philosophy of surfacing more numeric feedback to help players understand their own performance.
 - **[Import builds from Gameslantern directly into a loadout](https://www.nexusmods.com/warhammer40kdarktide/mods/882)**
   - direct inspiration for the Build Importer feature.
+- **[FullAuto](https://www.nexusmods.com/warhammer40kdarktide/mods/87)** - inspired the
+  full-auto firing assist.
+- **[BetterBots](https://www.nexusmods.com/warhammer40kdarktide/mods/745)** - inspired companion
+  priorities for revives, medicae, abilities, grenades, and target response.
+- **[NoBrainer](https://www.nexusmods.com/warhammer40kdarktide/mods/896)**,
+  **[StickyFingers](https://www.nexusmods.com/warhammer40kdarktide/mods/518)**, and
+  **[Decode Minigame Solver](https://www.nexusmods.com/warhammer40kdarktide/mods/426)** -
+  inspired minigame auto-enter / solve helpers.
+- **[Auto Mark](https://www.nexusmods.com/warhammer40kdarktide/mods/736)** - inspired
+  target-marking and Skitarii servo-skull hacking commands.
+- **[Havoc Auspex](https://www.nexusmods.com/warhammer40kdarktide/mods/926)** and
+  **[Controlled Chaos](https://www.nexusmods.com/warhammer40kdarktide/mods/953)** - inspired
+  Havoc/Raid assignment callouts, modifier summaries, and high-difficulty planning helpers.
 - **[VT2 Scoreboard](https://www.nexusmods.com/warhammer40kdarktide/mods/887)** - inspired the
   compact, columnar end-of-round stat layout.
 - **[Scoreboard II](https://www.nexusmods.com/warhammer40kdarktide/mods/872)** - inspired the
