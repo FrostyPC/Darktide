@@ -94,6 +94,19 @@ local panel_widget = UIWidget.create_definition({
 			text_color = Color.ui_hud_green_light(255, true),
 		},
 	},
+	{
+		pass_type = "text",
+		value_id = "awards_text",
+		value = "",
+		style = {
+			offset = { 0, -panel_size[2] / 2 + 84, 4 },
+			size = { panel_size[1] - 40, 20 },
+			font_size = 13,
+			text_horizontal_alignment = "center",
+			text_vertical_alignment = "center",
+			text_color = Color.terminal_text_body(255, true),
+		},
+	},
 }, "report_panel")
 
 -- Column headers -------------------------------------------------------------------------------------
@@ -232,6 +245,24 @@ widget_definitions.tips_body = UIWidget.create_definition({
 		},
 	},
 }, "report_panel")
+
+-- History button ----------------------------------------------------------------------------------------
+
+local ButtonPassTemplates = mod:original_require("scripts/ui/pass_templates/button_pass_templates")
+
+scenegraph_definition.history_button_area = {
+	vertical_alignment = "top",
+	parent = "report_panel",
+	horizontal_alignment = "right",
+	size = { 170, 36 },
+	position = { -30, 20, base_z + 4 },
+}
+
+widget_definitions.history_button = UIWidget.create_definition(
+	table.clone(ButtonPassTemplates.terminal_button_small),
+	"history_button_area",
+	{ text = "" }
+)
 
 local legend_inputs = {
 	{

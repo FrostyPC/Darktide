@@ -13,11 +13,15 @@ local CombatMeter = {}
 
 CombatMeter.stat_tracker = mod:io_dofile("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/modules/stat_tracker")
 CombatMeter.mvp_scoring = mod:io_dofile("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/modules/mvp_scoring")
+CombatMeter.awards = mod:io_dofile("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/modules/awards")
+CombatMeter.mission_history = mod:io_dofile("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/modules/mission_history")
 
 -- Exposed on `mod` (not just the local table) so the HUD element / view files -- which only
 -- have access to `get_mod("DarktideCompanion")`, not this local table -- can reach the tracker.
 mod.stat_tracker = CombatMeter.stat_tracker
 mod.mvp_scoring = CombatMeter.mvp_scoring
+mod.awards = CombatMeter.awards
+mod.mission_history = CombatMeter.mission_history
 mod.hud_visible = true
 
 -- ####################################################################################################################
@@ -27,6 +31,9 @@ mod.hud_visible = true
 mod:add_require_path("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/views/combat_report_view")
 mod:add_require_path("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/views/combat_report_view_definitions")
 mod:add_require_path("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/views/combat_report_view_settings")
+mod:add_require_path("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/views/mission_history_view")
+mod:add_require_path("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/views/mission_history_view_definitions")
+mod:add_require_path("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/views/mission_history_view_settings")
 
 mod:register_view({
 	view_name = "combat_report_view",
@@ -56,7 +63,36 @@ mod:register_view({
 	},
 })
 
+mod:register_view({
+	view_name = "mission_history_view",
+	view_settings = {
+		init_view_function = function(ingame_ui_context)
+			return true
+		end,
+		class = "MissionHistoryView",
+		disable_game_world = false,
+		display_name = mod:localize("history_view_title"),
+		game_world_blur = 1.1,
+		load_always = true,
+		load_in_hub = true,
+		package = "packages/ui/views/options_view/options_view",
+		path = "DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/views/mission_history_view",
+		state_bound = false,
+		enter_sound_events = { "wwise/events/ui/play_ui_enter_short" },
+		exit_sound_events = { "wwise/events/ui/play_ui_back_short" },
+		wwise_states = { options = "ingame_menu" },
+	},
+	view_transitions = {},
+	view_options = {
+		close_all = false,
+		close_previous = false,
+		close_transition_time = nil,
+		transition_time = nil,
+	},
+})
+
 mod:io_dofile("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/views/combat_report_view")
+mod:io_dofile("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/views/mission_history_view")
 
 -- ####################################################################################################################
 -- ##### HUD element registration ######################################################################################
@@ -98,6 +134,12 @@ function CombatMeter.close_report()
 	end
 end
 
+function CombatMeter.open_history()
+	if Managers.ui and not Managers.ui:view_active("mission_history_view") then
+		Managers.ui:open_view("mission_history_view", nil, false, false, nil, {}, { use_transition_ui = false })
+	end
+end
+
 -- Keybind "function_call" entries are invoked by DMF as `mod[function_name]`, so these must be
 -- assigned directly onto the shared mod object (not just this feature's local table). Names are
 -- prefixed to avoid colliding with other feature modules in this mega-mod.
@@ -121,9 +163,16 @@ function CombatMeter.on_game_state_changed(status, state_name)
 	end
 end
 
--- Show the report automatically when the mission end screen appears.
+-- Show the report automatically when the mission end screen appears, and log a summary of the
+-- mission to the persistent history before doing so (see modules/mission_history.lua).
 mod:hook_safe(CLASS.EndView, "on_enter", function(self, ...)
 	CombatMeter.stat_tracker.stop()
+
+	if next(CombatMeter.stat_tracker.players) then
+		local mvp_result = CombatMeter.mvp_scoring.compute(CombatMeter.stat_tracker)
+		CombatMeter.mission_history.record(CombatMeter.stat_tracker, mvp_result)
+	end
+
 	if mod:get("combat_meter_show_end_report") then
 		CombatMeter.open_report()
 	end

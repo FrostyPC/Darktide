@@ -16,13 +16,62 @@ It bundles two features that ship and update together as a single mod:
 
 ## Installation
 
-1. Install the [Darktide Mod Framework](https://www.nexusmods.com/warhammer40kdarktide/mods/8)
-   (required - this mod does nothing without it).
-2. Copy the `DarktideCompanion` folder into your `<Darktide install>/mods/` directory.
-3. Add `DarktideCompanion` to your `mods/mod_load_order.txt`, below `DarktideModFramework`.
-4. Launch the game. Options for both features are under **Mod Options -> Darktide Companion**.
+DarktideCompanion is a normal `mods/` folder mod built on top of the **Darktide Mod Framework
+(DMF)**. It cannot include or replace DMF itself: DMF is what patches the game's Lua environment
+to expose the `new_mod()` / `mod:hook()` API this (and every other) mod is written against, and
+the **Darktide Mod Loader** is what patches the game's own startup process to look inside `mods/`
+at all. Those two are loaded by the game *before* any regular mod's code ever runs, so there is no
+way for a `mods/`-folder mod (this one included) to bundle or bypass them - every Darktide mod
+that uses the standard modding API has this same requirement.
+
+1. Install the [Darktide Mod Loader](https://www.nexusmods.com/warhammer40kdarktide/mods/19) -
+   follow its page instructions exactly; it installs files into your game folder, not `mods/`.
+2. Install the [Darktide Mod Framework](https://www.nexusmods.com/warhammer40kdarktide/mods/8)
+   into `mods/`.
+3. Copy the `DarktideCompanion` folder into your `<Darktide install>/mods/` directory.
+4. Add `DarktideCompanion` to your `mods/mod_load_order.txt`, below `DarktideModFramework`.
+5. Launch the game. Options for both features are under **Mod Options -> Darktide Companion**.
+
+If you already have any other DMF-based mod installed and working, steps 1-2 are already done.
 
 ## Features
+
+### Connect to The Omnissiah
+
+Bring your own API key for a chat-completion AI provider of your choice - Anthropic Claude,
+OpenAI/ChatGPT, DeepSeek, or any other OpenAI-compatible endpoint (self-hosted models, proxies,
+etc. via the "Custom" option) - and get advanced, personalized feedback and build help. **No
+matter which provider you connect, replies are always presented in-mod as coming from a single
+consistent voice: "The Omnissiah."** The underlying provider is just plumbing; you never see which
+company/model actually answered.
+
+- Open it with `F10`, or the **Ask the Omnissiah** button on the loadout/character screen.
+- First time, click **Rite of Connection** to pick a provider (Mod Options) and paste your API
+  key - full step-by-step instructions for getting a key from each provider are shown right in
+  that panel (also copied into this README below). Your key is stored locally by DMF's own
+  settings system and is sent only to the provider you selected, exactly like any other app using
+  that provider's API.
+- **Mission Feedback**: sends your real Combat Meter stats (damage, %-of-team, kills,
+  weakspot/crit hits, damage taken, downs and what caused them, revives, squad rank) to the
+  Omnissiah for advanced, Darktide-specific coaching - not generic advice.
+- **Suggest Build**: describe what you want (e.g. "a tanky ogryn build for high intensity
+  missions") and the Omnissiah proposes a full talent + gear build. Click **Apply Build** to run
+  it straight through the same talent-reset-and-apply / gear-matching pipeline as the Build
+  Importer feature (see below) - no manual copying.
+- Optionally auto-opens after a mission if you've already configured a key (**Mod Options ->
+  Darktide Companion -> Connect to The Omnissiah -> Auto-offer feedback after missions**).
+
+**Getting an API key:**
+- **Claude (Anthropic)**: sign in at `console.anthropic.com`, open "API Keys", create a new key
+  (starts with `sk-ant-...`).
+- **ChatGPT (OpenAI)**: sign in at `platform.openai.com/api-keys`, create a new secret key
+  (starts with `sk-...`).
+- **DeepSeek**: sign in at `platform.deepseek.com`, open "API Keys", create a new key.
+- **Custom**: any OpenAI-compatible endpoint - fill in both the endpoint URL and your key.
+
+Note: most providers bill per API call based on your own account/usage; check their pricing.
+This mod does not add any cost on top of what the provider itself charges, and never proxies your
+key or requests through any third-party server of ours.
 
 ### Combat Meter
 
@@ -49,6 +98,12 @@ It bundles two features that ship and update together as a single mod:
     "death recap"-style breakdown, inspired by CombatStats' buff/damage breakdown approach).
   - Revived/rescued fewer teammates than average.
   - MVP callout, or a generic "solid run" if nothing stands out.
+- **Awards**: alongside the MVP, per-category "awards" are handed out each mission (Sharpshooter,
+  Executioner, Specialist Hunter, Giant Slayer, Guardian Angel, Shield Wall, Punching Bag, Glass
+  Cannon) so more than one player gets a moment even if they didn't have the top overall score.
+- **Mission History**: every mission's summary (per-player damage/kills/score, MVP, duration) is
+  logged locally and browsable from the report screen's **History** button - the last 20 missions
+  are kept, so you can track trends across a session instead of only ever seeing the latest run.
 
 All tracking hooks (`AttackReportManager.add_attack_result`, `MinionDeathManager.rpc_minion_set_dead`,
 `WeaponSystem.rpc_player_blocked_attack`, `PlayerHuskHealthExtension.fixed_update`,
@@ -103,10 +158,13 @@ DarktideCompanion/
       modules/
         stat_tracker.lua                  - per-player stat hooks + threat-weighted scoring input
         mvp_scoring.lua                   - normalized scoring, MVP/low-scorer, tip generation
+        awards.lua                        - per-category award winners (Sharpshooter, etc.)
+        mission_history.lua               - persisted rolling log of past mission summaries
       hud/
         hud_element_combat_meter*.lua     - live overlay widget (terminal-styled)
       views/
         combat_report_view*.lua           - end-of-mission report screen (terminal-styled)
+        mission_history_view*.lua         - browsable mission history screen (terminal-styled)
     build_importer/
       build_importer.lua                  - feature entry: view registration, inventory button
       build_importer_data.lua             - options widgets (prefixed build_importer_*)
@@ -117,6 +175,15 @@ DarktideCompanion/
         build_applier.lua                 - talent reset+apply, gear matching+equip
       views/
         build_importer_view*.lua          - paste-URL / Import / Close dialog (terminal-styled)
+    omnissiah_link/
+      omnissiah_link.lua                  - feature entry: view registration, inventory button
+      omnissiah_link_data.lua             - options widgets (prefixed omnissiah_*)
+      omnissiah_link_localization.lua     - includes full API-key setup instructions
+      modules/
+        ai_client.lua                     - provider-agnostic HTTP client (Claude/OpenAI/DeepSeek/custom)
+        prompt_builder.lua                - builds feedback/build-suggestion prompts, parses build JSON
+      views/
+        omnissiah_view*.lua               - chat-style feedback/build UI + "Rite of Connection" setup
 ```
 
 ### Why one mega-mod instead of two?
@@ -151,6 +218,10 @@ guidelines:
   philosophy of surfacing more numeric feedback to help players understand their own performance.
 - **[Import builds from Gameslantern directly into a loadout](https://www.nexusmods.com/warhammer40kdarktide/mods/882)**
   - direct inspiration for the Build Importer feature.
+- **[VT2 Scoreboard](https://www.nexusmods.com/warhammer40kdarktide/mods/887)** - inspired the
+  compact, columnar end-of-round stat layout.
+- **[Scoreboard II](https://www.nexusmods.com/warhammer40kdarktide/mods/872)** - inspired the
+  Awards feature and the "browsable recent history" concept behind Mission History.
 - **[Darktide Mod Framework](https://github.com/Darktide-Mod-Framework/Darktide-Mod-Framework)**
   and **[Power DI](https://github.com/OvenProofMars/Power_DI)** - underlying modding framework and
   reference patterns for hooking game systems safely.

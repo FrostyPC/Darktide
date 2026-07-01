@@ -7,6 +7,7 @@ local mod = get_mod("DarktideCompanion")
 
 local combat_meter_localization = mod:io_dofile("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/combat_meter_localization")
 local build_importer_localization = mod:io_dofile("DarktideCompanion/scripts/mods/DarktideCompanion/build_importer/build_importer_localization")
+local omnissiah_link_localization = mod:io_dofile("DarktideCompanion/scripts/mods/DarktideCompanion/omnissiah_link/omnissiah_link_localization")
 
 local localization = {
 	mod_name = {
@@ -25,5 +26,6 @@ end
 
 merge_into(localization, combat_meter_localization)
 merge_into(localization, build_importer_localization)
+merge_into(localization, omnissiah_link_localization)
 
 return localization
