@@ -26,9 +26,22 @@ CombatReportView.on_enter = function(self)
 	for _, row in ipairs(Definitions.row_definitions) do
 		self._row_widgets[#self._row_widgets + 1] = self._widgets_by_name[row.name_id]
 	end
+	self._history_button_widget = self._widgets_by_name["history_button"]
+	self._history_button_widget.content.text = mod:localize("history_open_button")
 
 	self:_setup_input_legend()
 	self:_populate()
+end
+
+CombatReportView.update = function(self, dt, t, input_service)
+	local pass_on_input, pass_on_draw = CombatReportView.super.update(self, dt, t, input_service)
+
+	local history_hotspot = self._history_button_widget.content.hotspot
+	if history_hotspot and history_hotspot.on_pressed then
+		mod._features.combat_meter.open_history()
+	end
+
+	return pass_on_input, pass_on_draw
 end
 
 CombatReportView._setup_input_legend = function(self)
@@ -69,6 +82,16 @@ CombatReportView._populate = function(self)
 		self._panel_widget.content.mvp_banner_text = string.format("%s: %s", mod:localize("report_mvp"), mvp_name)
 	else
 		self._panel_widget.content.mvp_banner_text = ""
+	end
+
+	local Awards = mod.awards
+	if Awards then
+		local awards = Awards.compute(stat_tracker)
+		local award_parts = {}
+		for _, award in ipairs(awards) do
+			award_parts[#award_parts + 1] = string.format("%s: %s", mod:localize(award.title_key), award.player_name)
+		end
+		self._panel_widget.content.awards_text = table.concat(award_parts, "   |   ")
 	end
 
 	-- Sort by score, descending.

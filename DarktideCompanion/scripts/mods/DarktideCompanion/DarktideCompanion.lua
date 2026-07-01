@@ -22,6 +22,7 @@ local features = {}
 
 features.combat_meter = mod:io_dofile("DarktideCompanion/scripts/mods/DarktideCompanion/combat_meter/combat_meter")
 features.build_importer = mod:io_dofile("DarktideCompanion/scripts/mods/DarktideCompanion/build_importer/build_importer")
+features.omnissiah_link = mod:io_dofile("DarktideCompanion/scripts/mods/DarktideCompanion/omnissiah_link/omnissiah_link")
 
 mod._features = features
 
