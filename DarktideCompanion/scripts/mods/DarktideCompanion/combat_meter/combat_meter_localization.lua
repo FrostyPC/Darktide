@@ -119,6 +119,30 @@ return {
 	tip_low_special_damage = {
 		en = "You dealt relatively little damage to specials and elites. Prioritize disablers (hounds, mutants, trappers) and other high-threat targets over trash when they appear.",
 	},
+	-- Awards (inspired by Scoreboard II's per-category awards)
+	award_sharpshooter = { en = "Sharpshooter" },
+	award_sharpshooter_desc = { en = "Most weakspot hits" },
+	award_executioner = { en = "Executioner" },
+	award_executioner_desc = { en = "Most kills" },
+	award_specialist_hunter = { en = "Specialist Hunter" },
+	award_specialist_hunter_desc = { en = "Most special/elite kills" },
+	award_giant_slayer = { en = "Giant Slayer" },
+	award_giant_slayer_desc = { en = "Most boss/monstrosity damage" },
+	award_guardian_angel = { en = "Guardian Angel" },
+	award_guardian_angel_desc = { en = "Most revives given" },
+	award_shield_wall = { en = "Shield Wall" },
+	award_shield_wall_desc = { en = "Most attacks blocked" },
+	award_punching_bag = { en = "Punching Bag" },
+	award_punching_bag_desc = { en = "Most damage taken" },
+	award_glass_cannon = { en = "Glass Cannon" },
+	award_glass_cannon_desc = { en = "Most times downed" },
+
+	-- Mission history (inspired by VT2 Scoreboard / Scoreboard II's recent-history feature)
+	history_view_title = { en = "MISSION HISTORY" },
+	history_open_button = { en = "History" },
+	history_clear_button = { en = "Clear History" },
+	history_empty = { en = "No missions recorded yet. Finish a mission to start building your history." },
+
 	tip_your_rank = {
 		en = "You finished #%d of %d in the squad this run.",
 	},
